@@ -1,0 +1,42 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/task-detail/task-detail",
+    "pages/report/report",
+    "pages/rank/rank",
+    "pages/me/me"
+  ],
+  "window": {
+    "navigationBarTitleText": "果保特工",
+    "navigationBarBackgroundColor": "#2f7d32",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f6f7f9",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#666666",
+    "selectedColor": "#2f7d32",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "任务"
+      },
+      {
+        "pagePath": "pages/report/report",
+        "text": "上报"
+      },
+      {
+        "pagePath": "pages/rank/rank",
+        "text": "排行"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

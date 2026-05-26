@@ -1,0 +1,23 @@
+<view class="container" wx:if="{{task}}">
+  <view class="card">
+    <view class="title">{{task.title}}</view>
+    <view class="sub" style="margin-top:8rpx;">难度：{{task.level}} ｜ 截止：{{task.deadline}}</view>
+    <view style="margin-top: 16rpx; font-size: 26rpx; color: #1d3022;">任务积分：+{{task.score}}</view>
+    <view style="margin-top: 16rpx; font-size: 26rpx; color: #4c6251; line-height: 1.8;">
+      {{task.desc}}
+    </view>
+
+    <button
+      class="btn-primary"
+      style="margin-top:24rpx;"
+      wx:if="{{task.status !== 'done'}}"
+      bindtap="handleFinish"
+    >
+      完成该任务
+    </button>
+
+    <view class="tag tag-done" style="display:inline-block; margin-top:22rpx;" wx:if="{{task.status === 'done'}}">
+      已完成
+    </view>
+  </view>
+</view>

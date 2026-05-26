@@ -1,0 +1,32 @@
+<view class="container">
+  <view class="card">
+    <view class="title">果保特工任务中心</view>
+    <view class="sub" style="margin-top: 8rpx;">先拿基础分，再冲高分任务</view>
+    <view style="display:flex; margin-top: 20rpx; gap: 16rpx;">
+      <view class="tag tag-doing">待完成 {{doingCount}}</view>
+      <view class="tag tag-done">已完成 {{doneCount}}</view>
+    </view>
+  </view>
+
+  <block wx:for="{{tasks}}" wx:key="id">
+    <view class="card">
+      <view style="display:flex; justify-content:space-between; align-items:center;">
+        <view>
+          <view style="font-size:30rpx; font-weight:700; color:#1e3324;">{{item.title}}</view>
+          <view class="sub" style="margin-top:6rpx;">难度：{{item.level}} ｜ 截止：{{item.deadline}}</view>
+        </view>
+        <view class="tag {{item.status === 'done' ? 'tag-done' : 'tag-doing'}}">
+          {{item.status === 'done' ? '已完成' : '进行中'}}
+        </view>
+      </view>
+
+      <view style="display:flex; justify-content:space-between; align-items:center; margin-top:18rpx;">
+        <view style="font-size:26rpx; color:#234b2b;">积分 +{{item.score}}</view>
+        <view style="display:flex; gap:12rpx;">
+          <button class="btn-primary" size="mini" data-id="{{item.id}}" bindtap="goDetail">查看详情</button>
+          <button class="btn-primary" size="mini" data-id="{{item.id}}" bindtap="handleFinish" wx:if="{{item.status !== 'done'}}">完成任务</button>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,23 @@
+<view class="container">
+  <view class="card">
+    <view class="title">{{user.nickName}}</view>
+    <view class="sub" style="margin-top:8rpx;">{{user.college}} ｜ {{user.className}}</view>
+
+    <view style="margin-top:20rpx; display:flex; gap:20rpx;">
+      <view class="glass-subcard" style="flex:1; text-align:center;">
+        <view style="font-size:24rpx; color:#45624d;">累计积分</view>
+        <view style="margin-top:6rpx; font-size:38rpx; color:#2f7d32; font-weight:700;">{{user.score}}</view>
+      </view>
+      <view class="glass-subcard" style="flex:1; text-align:center;">
+        <view style="font-size:24rpx; color:#45624d;">完成任务</view>
+        <view style="margin-top:6rpx; font-size:38rpx; color:#2f7d32; font-weight:700;">{{user.finishedCount}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="title" style="font-size:30rpx;">重置演示数据</view>
+    <view class="sub" style="margin-top:8rpx;">用于答辩前恢复初始状态</view>
+    <button class="btn-primary" style="margin-top:18rpx;" bindtap="resetData">一键重置</button>
+  </view>
+</view>
