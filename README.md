@@ -30,3 +30,28 @@
 - 对接微信云开发数据库（`cloud.database()`）。
 - 图片上传云存储而非本地临时路径。
 - 增加管理员发布任务与审核流程。
+
+## Java 后端联调说明
+
+本项目前端已对接以下接口：
+
+- `POST /login`
+- `GET /tasks`
+- `POST /tasks/{id}/finish`
+- `POST /reports`
+- `GET /rank`
+
+接口基地址在 `utils/api.js`：
+
+- `http://127.0.0.1:8080`
+
+联调步骤：
+
+1. 启动后端：
+   - 进入 `guobaotegong-backend`
+   - 执行 `/opt/homebrew/opt/maven/bin/mvn spring-boot:run`
+2. 微信开发者工具中勾选：
+   - 开发者工具右上角 `详情` -> `本地设置` -> 勾选 `不校验合法域名、web-view（业务域名）、TLS版本以及HTTPS证书`
+3. 在小程序项目点击 `编译`。
+
+说明：若后端未启动，前端会自动回退到本地数据模式，不影响课堂演示。

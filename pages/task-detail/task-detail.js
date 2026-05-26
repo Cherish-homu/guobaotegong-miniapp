@@ -1,3 +1,5 @@
+const api = require('../../utils/api')
+
 Page({
   data: {
     id: null,
@@ -14,25 +16,24 @@ Page({
     this.setData({ task: task || null })
   },
 
-  handleFinish() {
+  async handleFinish() {
     const id = this.data.id
     const app = getApp()
-    const oldTasks = app.globalData.tasks || []
-    const oldTarget = oldTasks.find(t => t.id === id)
-    if (!oldTarget || oldTarget.status === 'done') return
+    if (!id) return
 
-    const tasks = oldTasks.map(task => task.id === id ? { ...task, status: 'done' } : task)
-    const user = app.globalData.user
-    user.score += oldTarget.score
-    user.finishedCount += 1
+    try {
+      const user = await api.finishTask(id)
+      app.globalData.user = user
+      wx.setStorageSync('gb_user', user)
 
-    app.globalData.tasks = tasks
-    app.globalData.user = user
+      const tasks = await api.getTasks()
+      app.globalData.tasks = tasks
+      wx.setStorageSync('gb_tasks', tasks)
 
-    wx.setStorageSync('gb_tasks', tasks)
-    wx.setStorageSync('gb_user', user)
-
-    wx.showToast({ title: '任务完成 +积分', icon: 'success' })
-    this.onShow()
+      wx.showToast({ title: '任务完成 +积分', icon: 'success' })
+      this.onShow()
+    } catch (e) {
+      wx.showToast({ title: '提交失败，请重试', icon: 'none' })
+    }
   }
 })

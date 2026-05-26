@@ -1,3 +1,5 @@
+const api = require('../../utils/api')
+
 Page({
   data: {
     tasks: [],
@@ -9,12 +11,22 @@ Page({
     this.refreshData()
   },
 
-  refreshData() {
+  async refreshData() {
     const app = getApp()
-    const tasks = app.globalData.tasks || []
-    const doingCount = tasks.filter(t => t.status !== 'done').length
-    const doneCount = tasks.length - doingCount
-    this.setData({ tasks, doingCount, doneCount })
+    try {
+      const tasks = await api.getTasks()
+      app.globalData.tasks = tasks
+      wx.setStorageSync('gb_tasks', tasks)
+      const doingCount = tasks.filter(t => t.status !== 'done').length
+      const doneCount = tasks.length - doingCount
+      this.setData({ tasks, doingCount, doneCount })
+    } catch (e) {
+      const tasks = app.globalData.tasks || []
+      const doingCount = tasks.filter(t => t.status !== 'done').length
+      const doneCount = tasks.length - doingCount
+      this.setData({ tasks, doingCount, doneCount })
+      wx.showToast({ title: '后端未连接，已用本地数据', icon: 'none' })
+    }
   },
 
   goDetail(e) {
@@ -22,25 +34,18 @@ Page({
     wx.navigateTo({ url: `/pages/task-detail/task-detail?id=${id}` })
   },
 
-  handleFinish(e) {
+  async handleFinish(e) {
     const id = Number(e.currentTarget.dataset.id)
     const app = getApp()
-    const oldTasks = app.globalData.tasks || []
-    const oldTarget = oldTasks.find(t => t.id === id)
-    if (!oldTarget || oldTarget.status === 'done') return
 
-    const tasks = oldTasks.map(task => task.id === id ? { ...task, status: 'done' } : task)
-    const user = app.globalData.user
-    user.score += oldTarget.score
-    user.finishedCount += 1
-
-    app.globalData.tasks = tasks
-    app.globalData.user = user
-
-    wx.setStorageSync('gb_tasks', tasks)
-    wx.setStorageSync('gb_user', user)
-
-    wx.showToast({ title: '任务完成 +积分', icon: 'success' })
-    this.refreshData()
+    try {
+      const user = await api.finishTask(id)
+      app.globalData.user = user
+      wx.setStorageSync('gb_user', user)
+      await this.refreshData()
+      wx.showToast({ title: '任务完成 +积分', icon: 'success' })
+    } catch (err) {
+      wx.showToast({ title: '提交失败，请重试', icon: 'none' })
+    }
   }
 })

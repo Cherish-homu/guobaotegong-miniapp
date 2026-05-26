@@ -1,3 +1,5 @@
+const api = require('../../utils/api')
+
 Page({
   data: {
     types: ['病虫害', '生长监测', '灌溉施肥', '天气灾害'],
@@ -50,7 +52,7 @@ Page({
     wx.showToast({ title: '已移除图片', icon: 'none' })
   },
 
-  submitReport() {
+  async submitReport() {
     const content = (this.data.content || '').trim()
     if (!content) {
       wx.showToast({ title: '请先填写内容', icon: 'none' })
@@ -58,23 +60,29 @@ Page({
     }
 
     const app = getApp()
-    const reports = app.globalData.reports || []
-    const now = new Date()
-    const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-
-    const newReport = {
-      id: Date.now(),
+    const payload = {
       type: this.data.types[this.data.typeIndex],
       content,
-      date,
       images: this.data.images
     }
 
-    reports.unshift(newReport)
-    app.globalData.reports = reports
-    wx.setStorageSync('gb_reports', reports)
+    try {
+      const report = await api.addReport(payload)
+      const reports = [report, ...(app.globalData.reports || [])]
+      app.globalData.reports = reports
+      wx.setStorageSync('gb_reports', reports)
 
-    this.setData({ reports, content: '', images: [] })
-    wx.showToast({ title: '上报成功', icon: 'success' })
+      this.setData({ reports, content: '', images: [] })
+      wx.showToast({ title: '上报成功', icon: 'success' })
+    } catch (e) {
+      wx.showToast({ title: '后端未连接，改为本地保存', icon: 'none' })
+      const now = new Date()
+      const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+      const localItem = { id: Date.now(), type: payload.type, content: payload.content, date, images: payload.images }
+      const reports = [localItem, ...(app.globalData.reports || [])]
+      app.globalData.reports = reports
+      wx.setStorageSync('gb_reports', reports)
+      this.setData({ reports, content: '', images: [] })
+    }
   }
 })

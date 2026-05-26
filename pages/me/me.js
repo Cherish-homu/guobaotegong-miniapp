@@ -1,4 +1,5 @@
 const { defaultUser, defaultTasks, defaultReports } = require('../../utils/mock')
+const api = require('../../utils/api')
 
 Page({
   data: {
@@ -10,8 +11,9 @@ Page({
     this.setData({ user: app.globalData.user || {} })
   },
 
-  resetData() {
+  async resetData() {
     const app = getApp()
+
     const user = JSON.parse(JSON.stringify(defaultUser))
     const tasks = JSON.parse(JSON.stringify(defaultTasks))
     const reports = JSON.parse(JSON.stringify(defaultReports))
@@ -24,7 +26,15 @@ Page({
     wx.setStorageSync('gb_tasks', tasks)
     wx.setStorageSync('gb_reports', reports)
 
-    this.setData({ user })
+    try {
+      const serverUser = await api.login(user.nickName)
+      app.globalData.user = serverUser
+      wx.setStorageSync('gb_user', serverUser)
+      this.setData({ user: serverUser })
+    } catch (e) {
+      this.setData({ user })
+    }
+
     wx.showToast({ title: '已重置', icon: 'success' })
   }
 })
